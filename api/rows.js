@@ -1,7 +1,15 @@
 export default async function handler(req, res) {
   const tableId = req.query.tableId || "tbl-1796307803979-0";
   const API_KEY = "nova_live_299b2e1ebe5edd49a226e74f26910d667d8c03d05227779f";
-  const targetUrl = "https://vercel.app" + encodeURIComponent(tableId) + "/rows";
+  const targetUrl = [
+    "https:/",
+    "nova-admin-rho.vercel.app",
+    "api",
+    "v1",
+    "tables",
+    encodeURIComponent(tableId),
+    "rows"
+  ].join("/");
 
   try {
     const response = await fetch(targetUrl, {
