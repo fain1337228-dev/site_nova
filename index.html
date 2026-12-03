@@ -157,14 +157,14 @@
           <input type="text" id="apiKeyInput" placeholder="Вставьте nova_live_..." />
         </div>
 
-        <button id="connectBtn" type="button">Подключить ключ</button>
+        <button id="connectBtn" type="button" onclick="connectKey()">Подключить ключ</button>
 
         <div class="field" id="tableSelectWrap" style="display: none;">
           <label for="tableSelect">Выберите таблицу</label>
-          <select id="tableSelect"></select>
+          <select id="tableSelect" onchange="onSelectTable()"></select>
         </div>
 
-        <button id="refreshBtn" type="button" style="display: none;">Обновить</button>
+        <button id="refreshBtn" type="button" style="display: none;" onclick="onSelectTable()">Обновить</button>
       </div>
 
       <div id="tabsContainer" class="tabs" style="display: none;"></div>
@@ -176,7 +176,7 @@
         <p class="meta" id="statusText">Введите API-ключ сверху, чтобы загрузить список таблиц</p>
       </div>
       <div style="min-width: 240px; display: none;" id="searchWrap">
-        <input type="text" id="searchInput" placeholder="Поиск по карточкам..." />
+        <input type="text" id="searchInput" placeholder="Поиск по карточкам..." oninput="onSearch()" />
       </div>
     </div>
 
@@ -184,139 +184,147 @@
   </div>
 
   <script>
-    window.onerror = function(msg, url, line) {
-      var out = document.getElementById("output");
-      if (out) {
-        out.className = "box err";
-        out.textContent = "Ошибка скрипта на строке " + line + ": " + msg;
-      }
-    };
-
-    var apiKeyInput = document.getElementById("apiKeyInput");
-    var connectBtn = document.getElementById("connectBtn");
-    var tableSelectWrap = document.getElementById("tableSelectWrap");
-    var tableSelect = document.getElementById("tableSelect");
-    var refreshBtn = document.getElementById("refreshBtn");
-    var tabsContainer = document.getElementById("tabsContainer");
-    var tableTitle = document.getElementById("tableTitle");
-    var statusText = document.getElementById("statusText");
-    var searchWrap = document.getElementById("searchWrap");
-    var searchInput = document.getElementById("searchInput");
-    var output = document.getElementById("output");
-
     var tablesList = [];
     var currentRows = [];
 
-    var savedKey = localStorage.getItem("nova_api_key");
-    if (savedKey) {
-      apiKeyInput.value = savedKey;
+    var saved = localStorage.getItem("nova_api_key");
+    if (saved) {
+      document.getElementById("apiKeyInput").value = saved;
     }
 
-    function escapeHtml(str) {
-      return String(str)
+    function esc(s) {
+      return String(s)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
-    function formatValue(val) {
-      if (val === null || val === undefined || val === "") return "—";
-      if (typeof val === "boolean") return val ? "Да" : "Нет";
-      if (typeof val === "object") {
-        return val.title || val.name || val.id || JSON.stringify(val);
-      }
-      return String(val);
+    function fmt(v) {
+      if (v === null || v === undefined || v === "") return "—";
+      if (typeof v === "boolean") return v ? "Да" : "Нет";
+      if (typeof v === "object") return v.title || v.name || v.id || JSON.stringify(v);
+      return String(v);
     }
 
-    async function loadTables() {
-      var apiKey = apiKeyInput.value.trim();
+    async function connectKey() {
+      var keyInput = document.getElementById("apiKeyInput");
+      var btn = document.getElementById("connectBtn");
+      var out = document.getElementById("output");
+      var st = document.getElementById("statusText");
+      var apiKey = keyInput.value.trim();
+
       if (!apiKey) {
-        output.className = "box err";
-        output.textContent = "Введите API-ключ в поле выше.";
+        out.className = "box err";
+        out.textContent = "Введите API-ключ.";
         return;
       }
 
       localStorage.setItem("nova_api_key", apiKey);
-      connectBtn.disabled = true;
-      connectBtn.textContent = "Загрузка...";
-      statusText.textContent = "Получение списка таблиц...";
-      output.className = "box";
-      output.textContent = "Запрос списка таблиц по API-ключу...";
+      btn.disabled = true;
+      btn.textContent = "Загрузка...";
+      st.textContent = "Запрос списка таблиц...";
+      out.className = "box";
+      out.textContent = "Подключение к Nova Admin...";
 
       try {
-        var endpoint = ["", "api", "rows"].join("/") + "?action=tables";
-        var res = await fetch(endpoint, {
-          method: "GET",
+        var res = await fetch("/api/rows?action=tables", {
           headers: { "x-api-key": apiKey }
         });
-        var json = await res.json();
+        var text = await res.text();
+        var json = JSON.parse(text);
 
         if (!res.ok) {
-          throw new Error(json.error || ("HTTP " + res.status));
+          throw new Error(json.error || ("Ошибка HTTP " + res.status));
         }
 
-        tablesList = Array.isArray(json.tables) ? json.tables : [];
-
+        tablesList = json.tables || [];
         if (!tablesList.length) {
-          tableSelectWrap.style.display = "none";
-          tabsContainer.style.display = "none";
-          refreshBtn.style.display = "none";
-          output.textContent = "По этому ключу не найдено таблиц.";
-          statusText.textContent = "Таблиц: 0";
+          out.textContent = "По этому ключу таблиц не найдено.";
+          st.textContent = "Таблиц: 0";
           return;
         }
 
-        tableSelect.innerHTML = tablesList.map(function(t) {
-          var name = t.name || t.title || t.id;
-          return "<option value=\"" + escapeHtml(t.id) + "\">" + escapeHtml(name) + " (" + escapeHtml(t.id) + ")</option>";
-        }).join("");
+        var sel = document.getElementById("tableSelect");
+        sel.innerHTML = "";
+        for (var i = 0; i < tablesList.length; i++) {
+          var t = tablesList[i];
+          var opt = document.createElement("option");
+          opt.value = t.id;
+          opt.textContent = (t.name || t.title || t.id) + " (" + t.id + ")";
+          sel.appendChild(opt);
+        }
 
-        tableSelectWrap.style.display = "flex";
-        refreshBtn.style.display = "inline-block";
-        searchWrap.style.display = "block";
+        document.getElementById("tableSelectWrap").style.display = "flex";
+        document.getElementById("refreshBtn").style.display = "inline-block";
+        document.getElementById("searchWrap").style.display = "block";
 
         renderTabs(tablesList[0].id);
         await loadRows(tablesList[0].id);
       } catch (e) {
-        tableSelectWrap.style.display = "none";
-        tabsContainer.style.display = "none";
-        refreshBtn.style.display = "none";
-        statusText.textContent = "Ошибка подключения";
-        output.className = "box err";
-        output.textContent = "Ошибка: " + e.message;
+        st.textContent = "Ошибка";
+        out.className = "box err";
+        out.textContent = "Ошибка: " + e.message;
       } finally {
-        connectBtn.disabled = false;
-        connectBtn.textContent = "Подключить ключ";
+        btn.disabled = false;
+        btn.textContent = "Подключить ключ";
       }
     }
 
     function renderTabs(activeId) {
-      tabsContainer.style.display = "flex";
-      tabsContainer.innerHTML = tablesList.map(function(t) {
-        var name = t.name || t.title || t.id;
-        var activeClass = t.id === activeId ? "active" : "";
-        return "<button type=\"button\" class=\"tab-btn " + activeClass + "\" data-id=\"" + escapeHtml(t.id) + "\">" + escapeHtml(name) + "</button>";
-      }).join("");
+      var box = document.getElementById("tabsContainer");
+      box.style.display = "flex";
+      box.innerHTML = "";
+      for (var i = 0; i < tablesList.length; i++) {
+        var t = tablesList[i];
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "tab-btn" + (t.id === activeId ? " active" : "");
+        b.textContent = t.name || t.title || t.id;
+        b.setAttribute("data-id", t.id);
+        b.onclick = function() {
+          var id = this.getAttribute("data-id");
+          document.getElementById("tableSelect").value = id;
+          renderTabs(id);
+          loadRows(id);
+        };
+        box.appendChild(b);
+      }
+    }
 
-      tabsContainer.querySelectorAll(".tab-btn").forEach(function(btn) {
-        btn.addEventListener("click", function() {
-          tableSelect.value = btn.dataset.id;
-          renderTabs(btn.dataset.id);
-          loadRows(btn.dataset.id);
-        });
-      });
+    function onSelectTable() {
+      var id = document.getElementById("tableSelect").value;
+      if (id) {
+        renderTabs(id);
+        loadRows(id);
+      }
     }
 
     async function loadRows(tableId) {
-      var apiKey = apiKeyInput.value.trim();
-      var selectedTable = tablesList.find(function(t) { return t.id === tableId; });
-      var tName = selectedTable ? (selectedTable.name || selectedTable.title || tableId) : tableId;
+      var apiKey = document.getElementById("apiKeyInput").value.trim();
+      var out = document.getElementById("output");
+      var st = document.getElementById("statusText");
+      var titleEl = document.getElementById("tableTitle");
 
-      tableTitle.textContent = tName;
-      statusText.textContent = "Загрузка записей...";
-      output.className = "box";
-      output.textContent = "Загрузка карточек...";
-      searchInput.value = "";
+      var found = tablesList.find(function(x) { return x.id === tableId; });
+      titleEl.textContent = found ? (found.name || found.title || tableId) : tableId;
+      st.textContent = "Загрузка записей...";
+      out.className = "box";
+      out.textContent = "Загрузка карточек...";
+      document.getElementById("searchInput").value = "";
 
       try {
+        var res = await fetch("/api/rows?action=rows&tableId=" + encodeURIComponent(tableId), {
+          headers: { "x-api-key": apiKey }
+        });
+        var json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.error || ("Ошибка HTTP " + res.status));
+        }
+
+        currentRows = Array.isArray(json) ? json : (json.data || json.rows || []);
+        st.textContent = "Таблица: " + tableId + " • Записей: " + currentRows.length;
+        renderCards(currentRows);
+      } catch (e) {
+        st.textContent = "Ошибка";
+        out.className = "box err";
