@@ -82,7 +82,7 @@
     if (localStorage.getItem("nova_proj")) projIn.value = localStorage.getItem("nova_proj");
 
     function esc(s) {
-      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      return String(s).replace(/&/g,"&").replace(/</g,"<").replace(/>/g,">").replace(/"/g,""");
     }
 
     function fmt(v) {
@@ -207,4 +207,3 @@
   </script>
 </body>
 </html>
-<!-- END_OF_FILE -->
