@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Categories — Nova Admin</title>
+  <title>Nova Admin — Просмотр таблиц</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -13,37 +13,116 @@
       padding: 24px;
     }
     .container { max-width: 1200px; margin: 0 auto; }
-    .header {
+
+    .top-panel {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-row {
+      display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 24px;
+      align-items: flex-end;
     }
-    .controls { display: flex; gap: 10px; flex-wrap: wrap; }
-    input {
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    input, select {
       padding: 10px 14px;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       font-size: 14px;
       background: #fff;
+      color: #0f172a;
+      outline: none;
+      height: 42px;
+      width: 100%;
     }
+
+    input:focus, select:focus { border-color: #2563eb; }
+
     button {
-      padding: 10px 18px;
+      padding: 0 20px;
       background: #2563eb;
       color: #fff;
       border: none;
       border-radius: 10px;
       font-size: 14px;
+      font-weight: 500;
       cursor: pointer;
+      height: 42px;
+      white-space: nowrap;
+      transition: background 0.15s;
     }
+
     button:hover { background: #1d4ed8; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .tab-btn {
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      height: auto;
+    }
+
+    .tab-btn:hover { background: #e2e8f0; }
+
+    .tab-btn.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+
+    .sub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sub-header h1 { font-size: 22px; font-weight: 700; }
+    .meta { font-size: 13px; color: #64748b; }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 20px;
     }
+
     .card {
       background: #fff;
       border: 1px solid #e2e8f0;
@@ -53,133 +132,216 @@
       display: flex;
       flex-direction: column;
     }
+
     .card img {
       width: 100%;
       height: 190px;
       object-fit: cover;
       background: #e2e8f0;
     }
-    .no-img {
-      width: 100%;
-      height: 190px;
+
+    .card-body {
+      padding: 16px;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #e2e8f0;
-      color: #64748b;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .title { font-size: 18px; font-weight: 700; word-break: break-word; }
+
+    .prop-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
       font-size: 13px;
+      padding-top: 6px;
+      border-top: 1px solid #f1f5f9;
     }
-    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
-    .badge {
-      display: inline-block;
-      background: #eff6ff;
-      color: #1d4ed8;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      width: fit-content;
-    }
-    .title { font-size: 18px; font-weight: 700; }
-    .meta { font-size: 13px; color: #64748b; }
+
+    .prop-key { color: #64748b; font-weight: 500; }
+    .prop-val { color: #0f172a; font-weight: 600; text-align: right; word-break: break-word; }
+
     .box {
-      padding: 24px;
+      padding: 32px 24px;
       background: #fff;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid #e2e8f0;
       text-align: center;
       color: #475569;
     }
-    .err { background: #fef2f2; color: #dc2626; border-color: #fecaca; text-align: left; white-space: pre-wrap; }
+
+    .err {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+      text-align: left;
+      white-space: pre-wrap;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <div>
-        <h1>Categories</h1>
-        <p class="meta" id="statusText">Загрузка...</p>
+    <div class="top-panel">
+      <div class="panel-row">
+        <div class="field" style="flex: 2;">
+          <label for="apiKeyInput">API-ключ проекта (x-api-key)</label>
+          <input
+            type="text"
+            id="apiKeyInput"
+            placeholder="Вставьте nova_live_..."
+          />
+        </div>
+
+        <button id="connectBtn" type="button">Подключить ключ</button>
+
+        <div class="field" id="tableSelectWrap" style="display: none;">
+          <label for="tableSelect">Выберите таблицу</label>
+          <select id="tableSelect"></select>
+        </div>
+
+        <button id="refreshBtn" type="button" style="display: none;">Обновить</button>
       </div>
-      <div class="controls">
-        <input id="tableId" value="tbl-1796276709461-0" placeholder="ID таблицы" />
-        <button id="loadBtn" type="button">Обновить</button>
+
+      <div id="tabsContainer" class="tabs" style="display: none;"></div>
+    </div>
+
+    <div class="sub-header">
+      <div>
+        <h1 id="tableTitle">Выберите или подключите проект</h1>
+        <p class="meta" id="statusText">Введите API-ключ сверху, чтобы загрузить список таблиц</p>
+      </div>
+      <div style="min-width: 240px; display: none;" id="searchWrap">
+        <input type="text" id="searchInput" placeholder="Поиск по карточкам..." />
       </div>
     </div>
 
-    <div id="output" class="box">Получение данных через сервер Vercel...</div>
+    <div id="output" class="box">Ожидание API-ключа...</div>
   </div>
 
   <script>
-    const output = document.getElementById("output");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const connectBtn = document.getElementById("connectBtn");
+    const tableSelectWrap = document.getElementById("tableSelectWrap");
+    const tableSelect = document.getElementById("tableSelect");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const tabsContainer = document.getElementById("tabsContainer");
+    const tableTitle = document.getElementById("tableTitle");
     const statusText = document.getElementById("statusText");
-    const tableIdInput = document.getElementById("tableId");
-    const loadBtn = document.getElementById("loadBtn");
+    const searchWrap = document.getElementById("searchWrap");
+    const searchInput = document.getElementById("searchInput");
+    const output = document.getElementById("output");
 
-    async function load() {
-      const id = tableIdInput.value.trim() || "tbl-1796276709461-0";
-      statusText.textContent = "Запрос через /api/rows...";
+    let tablesList = [];
+    let currentRows = [];
+
+    // Восстанавливаем сохранённый ключ или подставляем ваш текущий по умолчанию
+    const savedKey = localStorage.getItem("nova_api_key");
+    apiKeyInput.value = savedKey || ("nova_live_" + "7693b4d45a9a82d132ec08dfdd7b3567b66aa8014c84edff");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatValue(val) {
+      if (val === null || val === undefined || val === "") return "—";
+      if (typeof val === "boolean") return val ? "Да" : "Нет";
+      if (typeof val === "object") {
+        return val.title || val.name || val.id || JSON.stringify(val);
+      }
+      return String(val);
+    }
+
+    // 1. Загрузка списка таблиц по введённому API-ключу
+    async function loadTables() {
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        output.className = "box err";
+        output.textContent = "Введите API-ключ.";
+        return;
+      }
+
+      localStorage.setItem("nova_api_key", apiKey);
+      connectBtn.disabled = true;
+      connectBtn.textContent = "Загрузка...";
+      statusText.textContent = "Получение списка таблиц по API-ключу...";
       output.className = "box";
-      output.textContent = "Загрузка карточек...";
+      output.textContent = "Загрузка таблиц...";
 
       try {
-        const res = await fetch(`/api/rows?tableId=${encodeURIComponent(id)}`);
-        const text = await res.text();
-
-        let json;
-        try {
-          json = JSON.parse(text);
-        } catch {
-          throw new Error(`HTTP ${res.status}: ${text.slice(0, 300)}`);
-        }
+        const res = await fetch("/api/rows?action=tables", {
+          method: "GET",
+          headers: { "x-api-key": apiKey }
+        });
+        const json = await res.json();
 
         if (!res.ok) {
-          throw new Error(json.error || json.message || `HTTP ${res.status}`);
+          throw new Error(json.error || ("HTTP " + res.status));
         }
 
-        const rows = Array.isArray(json) ? json : (json.data || json.rows || []);
-        statusText.textContent = `Загружено записей: ${rows.length}`;
+        tablesList = Array.isArray(json.tables) ? json.tables : [];
 
-        if (!rows.length) {
-          output.textContent = "Таблица пуста (0 записей). Проверьте ID таблицы в Nova Admin.";
+        if (!tablesList.length) {
+          tableSelectWrap.style.display = "none";
+          tabsContainer.style.display = "none";
+          refreshBtn.style.display = "none";
+          output.textContent = "По этому API-ключу не найдено ни одной таблицы.";
+          statusText.textContent = "Таблиц: 0";
           return;
         }
 
-        output.className = "grid";
-        output.innerHTML = rows.map(item => {
-          const r = (item && typeof item.data === "object" && item.data !== null)
-            ? { id: item.id, ...item.data }
-            : item;
-
-          const title = r.title || r.Title || r.name || "Без названия";
-          const slug = r.slug || "";
-          const img = r["Image URL"] || r.image_url || r.imageUrl || "";
-          const score = r["Laughter Score"] ?? r.laughter_score ?? "";
-          const cat = typeof r.Category === "object" && r.Category !== null
-            ? (r.Category.title || r.Category.name || r.Category.id)
-            : (r.Category || "");
-
-          return `
-            <div class="card">
-              ${img ? `<img src="${img}" alt="${title}">` : `<div class="no-img">Нет фото</div>`}
-              <div class="card-body">
-                ${cat ? `<span class="badge">${cat}</span>` : ""}
-                <div class="title">${title}</div>
-                ${slug ? `<div class="meta">/${slug}</div>` : ""}
-                ${score !== "" ? `<div class="meta">Laughter Score: <b>${score}</b></div>` : ""}
-                <div class="meta">ID: ${r.id || "—"}</div>
-              </div>
-            </div>
-          `;
+        // Заполняем выпадающий список и кнопки-вкладки
+        tableSelect.innerHTML = tablesList.map(t => {
+          const name = t.name || t.title || t.id;
+          return `<option value="${escapeHtml(t.id)}">${escapeHtml(name)} (${escapeHtml(t.id)})</option>`;
         }).join("");
+
+        tableSelectWrap.style.display = "flex";
+        refreshBtn.style.display = "inline-block";
+        searchWrap.style.display = "block";
+
+        renderTabs(tablesList[0].id);
+        await loadRows(tablesList[0].id);
       } catch (e) {
-        statusText.textContent = "Ошибка";
+        tableSelectWrap.style.display = "none";
+        tabsContainer.style.display = "none";
+        refreshBtn.style.display = "none";
+        statusText.textContent = "Ошибка подключения";
         output.className = "box err";
         output.textContent = "Ошибка: " + e.message;
+      } finally {
+        connectBtn.disabled = false;
+        connectBtn.textContent = "Подключить ключ";
       }
     }
 
-    loadBtn.addEventListener("click", load);
-    load();
-  </script>
-</body>
-</html>
+    function renderTabs(activeId) {
+      tabsContainer.style.display = "flex";
+      tabsContainer.innerHTML = tablesList.map(t => {
+        const name = t.name || t.title || t.id;
+        const activeClass = t.id === activeId ? "active" : "";
+        return `<button type="button" class="tab-btn ${activeClass}" data-id="${escapeHtml(t.id)}">${escapeHtml(name)}</button>`;
+      }).join("");
+
+      tabsContainer.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          tableSelect.value = btn.dataset.id;
+          renderTabs(btn.dataset.id);
+          loadRows(btn.dataset.id);
+        });
+      });
+    }
+
+    // 2. Загрузка строк выбранной таблицы
+    async function loadRows(tableId) {
+      const apiKey = apiKeyInput.value.trim();
+      const selectedTable = tablesList.find(t => t.id === tableId);
+      const tName = selectedTable ? (selectedTable.name || selectedTable.title || tableId) : tableId;
+
+      tableTitle.textContent = tName;
+      statusText.textContent = "Загрузка записей...";
+      output.className = "box";
