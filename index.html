@@ -10,7 +10,7 @@
     .wrap { max-width: 1200px; margin: 0 auto; }
     .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 12px; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
-    .col { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 220px; }
+    .col { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 200px; }
     label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
     input, select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 14px; height: 40px; width: 100%; background: #fff; }
     button { padding: 0 18px; background: #2563eb; color: #fff; border: none; border-radius: 9px; font-size: 14px; font-weight: 500; cursor: pointer; height: 40px; }
@@ -40,13 +40,21 @@
           <label>API-ключ (x-api-key)</label>
           <input id="keyIn" type="text" placeholder="nova_live_..." />
         </div>
+        <div class="col">
+          <label>ID проекта или таблицы</label>
+          <input id="projIn" type="text" value="proj-1796276709461" placeholder="proj-... или tbl-..." />
+        </div>
         <button id="connBtn" type="button" onclick="connectKey()">Подключить</button>
-        <div class="col" id="selWrap" style="display:none">
-          <label>Таблица</label>
+      </div>
+
+      <div class="row" id="selRow" style="display:none">
+        <div class="col">
+          <label>Выберите таблицу из найденных</label>
           <select id="tblSel" onchange="pickTable(this.value)"></select>
         </div>
-        <button id="refBtn" type="button" style="display:none" onclick="pickTable(document.getElementById('tblSel').value)">Обновить</button>
+        <button type="button" onclick="pickTable(document.getElementById('tblSel').value)">Обновить</button>
       </div>
+
       <div id="tabs" class="tabs" style="display:none"></div>
     </div>
 
@@ -56,7 +64,7 @@
         <p class="meta" id="st">Вставьте API-ключ и нажмите «Подключить»</p>
       </div>
       <div id="sWrap" style="display:none;min-width:220px">
-        <input id="sIn" type="text" placeholder="Поиск..." oninput="filterRows()" />
+        <input id="sIn" type="text" placeholder="Поиск по карточкам..." oninput="filterRows()" />
       </div>
     </div>
 
@@ -66,10 +74,12 @@
   <script>
     var tables = [], rows = [];
     var keyIn = document.getElementById("keyIn");
+    var projIn = document.getElementById("projIn");
     var out = document.getElementById("out");
     var st = document.getElementById("st");
 
     if (localStorage.getItem("nova_key")) keyIn.value = localStorage.getItem("nova_key");
+    if (localStorage.getItem("nova_proj")) projIn.value = localStorage.getItem("nova_proj");
 
     function esc(s) {
       return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -84,26 +94,34 @@
 
     async function connectKey() {
       var k = keyIn.value.trim();
-      if (!k) { out.className = "box err"; out.textContent = "Введите API-ключ."; return; }
+      var p = projIn.value.trim();
+      if (!k || !p) { out.className = "box err"; out.textContent = "Укажите API-ключ и ID проекта (proj-...)."; return; }
+
       localStorage.setItem("nova_key", k);
-      out.className = "box"; out.textContent = "Загрузка списка таблиц...";
-      st.textContent = "Подключение...";
+      localStorage.setItem("nova_proj", p);
+      out.className = "box"; out.textContent = "Поиск всех таблиц по ключу...";
+      st.textContent = "Сканирование таблиц проекта...";
 
       try {
-        var r = await fetch("/api/rows?action=tables", { headers: { "x-api-key": k } });
+        var r = await fetch("/api/rows?action=discover&prefix=" + encodeURIComponent(p), {
+          headers: { "x-api-key": k }
+        });
         var j = await r.json();
         if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
 
         tables = j.tables || [];
-        if (!tables.length) { out.textContent = "Таблиц по этому ключу не найдено."; st.textContent = "0 таблиц"; return; }
+        if (!tables.length) {
+          out.textContent = "По этому ключу и ID проекта таблиц не найдено.";
+          st.textContent = "0 таблиц";
+          return;
+        }
 
         var sel = document.getElementById("tblSel");
         sel.innerHTML = tables.map(function(t) {
-          return "<option value='" + esc(t.id) + "'>" + esc(t.name || t.title || t.id) + "</option>";
+          return "<option value='" + esc(t.id) + "'>" + esc(t.name) + " — записей: " + t.count + "</option>";
         }).join("");
 
-        document.getElementById("selWrap").style.display = "flex";
-        document.getElementById("refBtn").style.display = "inline-block";
+        document.getElementById("selRow").style.display = "flex";
         document.getElementById("sWrap").style.display = "block";
         await pickTable(tables[0].id);
       } catch (e) {
@@ -117,11 +135,11 @@
       var tabs = document.getElementById("tabs");
       tabs.style.display = "flex";
       tabs.innerHTML = tables.map(function(t) {
-        return "<button type='button' class='tab" + (t.id === id ? " active" : "") + "' onclick=\"pickTable('" + esc(t.id) + "')\">" + esc(t.name || t.title || t.id) + "</button>";
+        return "<button type='button' class='tab" + (t.id === id ? " active" : "") + "' onclick=\"pickTable('" + esc(t.id) + "')\">" + esc(t.name) + " (" + t.count + ")</button>";
       }).join("");
 
       var cur = tables.find(function(t) { return t.id === id; });
-      document.getElementById("tTitle").textContent = cur ? (cur.name || cur.title || id) : id;
+      document.getElementById("tTitle").textContent = cur ? cur.name : id;
       st.textContent = "Загрузка строк...";
       out.className = "box"; out.textContent = "Загрузка карточек...";
 
@@ -133,7 +151,7 @@
         if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
 
         rows = Array.isArray(j) ? j : (j.data || j.rows || []);
-        st.textContent = "ID: " + id + " • Записей: " + rows.length;
+        st.textContent = "Таблица: " + id + " • Записей: " + rows.length;
         draw(rows);
       } catch (e) {
         st.textContent = "Ошибка"; out.className = "box err"; out.textContent = "Ошибка: " + e.message;
@@ -141,7 +159,7 @@
     }
 
     function draw(list) {
-      if (!list.length) { out.className = "box"; out.textContent = "В таблице пока нет записей."; return; }
+      if (!list.length) { out.className = "box"; out.textContent = "В этой таблице пока нет записей."; return; }
       var imgs = ["Image URL", "image_url", "imageUrl", "image", "photo", "avatar", "cover"];
       var titles = ["title", "Title", "name", "Name"];
 
@@ -171,7 +189,7 @@
       draw(q ? rows.filter(function(x) { return JSON.stringify(x).toLowerCase().indexOf(q) !== -1; }) : rows);
     }
 
-    if (keyIn.value.trim()) connectKey();
+    if (keyIn.value.trim() && projIn.value.trim()) connectKey();
   </script>
 </body>
 </html>
