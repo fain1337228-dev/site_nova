@@ -1,6 +1,3 @@
-const API_BASE = "https://vercel.app";
-const API_KEY = "nova_live_299b2e1ebe5edd49a226e74f26910d667d8c03d05227779f";
-
 const output = document.getElementById("output");
 const statusText = document.getElementById("statusText");
 const tableIdInput = document.getElementById("tableId");
@@ -8,25 +5,19 @@ const loadBtn = document.getElementById("loadBtn");
 
 async function load() {
   const id = tableIdInput.value.trim();
-  statusText.textContent = "Запрос к Nova Admin...";
+  statusText.textContent = "Запрос через /api/rows...";
   output.className = "box";
   output.textContent = "Загрузка карточек...";
 
   try {
-    const res = await fetch(`${API_BASE}/${encodeURIComponent(id)}/rows`, {
-      method: "GET",
-      headers: {
-        "x-api-key": API_KEY,
-        "Accept": "application/json"
-      }
-    });
-
+    const res = await fetch(`/api/rows?tableId=${encodeURIComponent(id)}`);
     const text = await res.text();
+
     let json;
     try {
       json = JSON.parse(text);
     } catch {
-      throw new Error(`HTTP ${res.status}: ${text.slice(0, 200)}`);
+      throw new Error(`Сервер вернул не JSON (HTTP ${res.status}): ${text.slice(0, 200)}`);
     }
 
     if (!res.ok) {
