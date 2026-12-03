@@ -101,7 +101,7 @@
         <p class="meta" id="statusText">Загрузка...</p>
       </div>
       <div class="controls">
-        <input id="tableId" value="tbl-1796307803979-0" placeholder="ID таблицы" />
+        <input id="tableId" value="tbl-1796276709461-0" placeholder="ID таблицы" />
         <button id="loadBtn" type="button">Обновить</button>
       </div>
     </div>
@@ -116,7 +116,7 @@
     const loadBtn = document.getElementById("loadBtn");
 
     async function load() {
-      const id = tableIdInput.value.trim();
+      const id = tableIdInput.value.trim() || "tbl-1796276709461-0";
       statusText.textContent = "Запрос через /api/rows...";
       output.className = "box";
       output.textContent = "Загрузка карточек...";
