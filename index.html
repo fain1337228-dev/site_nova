@@ -3,207 +3,100 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nova Admin — Карточки</title>
+  <title>Nova Admin</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, sans-serif; background: #f1f5f9; color: #0f172a; padding: 20px; }
-    .wrap { max-width: 1200px; margin: 0 auto; }
-    .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 12px; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
-    .col { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 210px; }
-    label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
-    input, select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 14px; height: 40px; width: 100%; background: #fff; }
-    button { padding: 0 18px; background: #2563eb; color: #fff; border: none; border-radius: 9px; font-size: 14px; font-weight: 500; cursor: pointer; height: 40px; }
-    button:hover { background: #1d4ed8; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tab { background: #f8fafc; color: #334155; border: 1px solid #e2e8f0; padding: 5px 12px; border-radius: 99px; font-size: 13px; height: auto; }
-    .tab.active { background: #2563eb; color: #fff; border-color: #2563eb; }
-    .head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    .meta { font-size: 13px; color: #64748b; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
-    .card img { width: 100%; height: 180px; object-fit: cover; display: block; background: #e2e8f0; }
-    .body { padding: 14px; display: flex; flex-direction: column; gap: 6px; }
-    .title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
-    .prop { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding-top: 5px; border-top: 1px solid #f1f5f9; }
-    .k { color: #64748b; }
-    .v { font-weight: 600; text-align: right; word-break: break-word; }
-    .box { padding: 24px; background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; text-align: center; color: #475569; }
-    .err { background: #fef2f2; color: #dc2626; border-color: #fecaca; text-align: left; white-space: pre-wrap; }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:system-ui,sans-serif;background:#f1f5f9;color:#0f172a;padding:20px}
+    .wrap{max-width:1100px;margin:0 auto}
+    .box{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:16px}
+    .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+    .col{display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px}
+    label{font-size:11px;font-weight:700;color:#64748b}
+    input,select{padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;height:38px;width:100%}
+    button{padding:0 16px;background:#2563eb;color:#fff;border:none;border-radius:8px;height:38px;cursor:pointer}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .tab{background:#f8fafc;color:#334155;border:1px solid #e2e8f0;padding:4px 12px;border-radius:20px;height:auto}
+    .tab.active{background:#2563eb;color:#fff}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+    .card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden}
+    .card img{width:100%;height:170px;object-fit:cover;display:block}
+    .body{padding:12px;display:flex;flex-direction:column;gap:6px}
+    .prop{display:flex;justify-content:space-between;font-size:13px;border-top:1px solid #f1f5f9;padding-top:4px}
+    .err{background:#fef2f2;color:#dc2626;border-color:#fecaca}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="panel">
-      <div class="row">
-        <div class="col" style="flex:2">
-          <label>API-ключ (x-api-key)</label>
-          <input id="keyIn" type="text" placeholder="nova_live_..." />
-        </div>
-        <div class="col">
-          <label>ID проекта (proj-...)</label>
-          <input id="projIn" type="text" placeholder="proj-1796312428427" />
-        </div>
-        <button type="button" onclick="loadProject()">Подключить проект</button>
-      </div>
-
-      <div class="row" id="selRow" style="display:none">
-        <div class="col">
-          <label>Выберите таблицу проекта</label>
-          <select id="tblSel" onchange="pickTable(this.value)"></select>
-        </div>
-        <button type="button" onclick="pickTable(document.getElementById('tblSel').value)">Обновить</button>
-      </div>
-
-      <div id="tabs" class="tabs" style="display:none"></div>
+<div class="wrap">
+  <div class="box">
+    <div class="row">
+      <div class="col"><label>API-ключ</label><input id="k" placeholder="nova_live_..."></div>
+      <div class="col"><label>ID проекта</label><input id="p" placeholder="proj-..."></div>
+      <button type="button" id="btn">Подключить проект</button>
     </div>
-
-    <div class="head">
-      <div>
-        <h2 id="tTitle">Подключение к проекту</h2>
-        <p class="meta" id="st">Введите API-ключ и ID проекта (proj-...)</p>
-      </div>
-      <div id="sWrap" style="display:none;min-width:220px">
-        <input id="sIn" type="text" placeholder="Поиск по карточкам..." oninput="filterRows()" />
-      </div>
+    <div class="row" id="srow" style="display:none;margin-top:12px">
+      <div class="col"><label>Таблица</label><select id="sel"></select></div>
+      <button type="button" id="ref">Обновить</button>
     </div>
-
-    <div id="out" class="box">Укажите API-ключ и ID проекта сверху.</div>
+    <div class="tabs" id="tabs" style="display:none"></div>
   </div>
+  <div id="st" style="margin-bottom:12px;color:#64748b;font-size:13px">Введите API-ключ и ID проекта</div>
+  <div id="out" class="box">Ожидание подключения...</div>
+</div>
+<script>
+var tables = [], kEl = document.getElementById("k"), pEl = document.getElementById("p"), out = document.getElementById("out"), st = document.getElementById("st"), sel = document.getElementById("sel");
+kEl.value = localStorage.getItem("nk") || "";
+pEl.value = localStorage.getItem("np") || "";
 
-  <script>
-    var tables = [], rows = [];
-    var keyIn = document.getElementById("keyIn");
-    var projIn = document.getElementById("projIn");
-    var out = document.getElementById("out");
-    var st = document.getElementById("st");
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function fmt(v){if(v==null||v==="")return"—";if(typeof v==="object")return v.title||v.name||v.id||JSON.stringify(v);return String(v);}
 
-    if (localStorage.getItem("nova_key")) keyIn.value = localStorage.getItem("nova_key");
-    if (localStorage.getItem("nova_proj")) projIn.value = localStorage.getItem("nova_proj");
+async function loadProj(){
+  var k = kEl.value.trim(), p = pEl.value.trim();
+  if(!k||!p){out.className="box err";out.textContent="Введите ключ и ID проекта";return;}
+  localStorage.setItem("nk",k); localStorage.setItem("np",p);
+  out.className="box"; out.textContent="Загрузка таблиц проекта..."; st.textContent="Запрос...";
+  try{
+    var r = await fetch("/api/rows?action=project&projectId="+encodeURIComponent(p),{headers:{"x-api-key":k}});
+    var j = await r.json();
+    if(!r.ok) throw new Error(j.error||("HTTP "+r.status));
+    tables = j.tables||[];
+    if(!tables.length){out.textContent="В проекте нет таблиц";st.textContent="0 таблиц";return;}
+    sel.innerHTML = tables.map(function(t){return "<option value='"+esc(t.id)+"'>"+esc(t.name)+" ("+t.count+")</option>";}).join("");
+    document.getElementById("srow").style.display="flex";
+    loadTbl(tables[0].id);
+  }catch(e){out.className="box err";out.textContent="Ошибка: "+e.message;st.textContent="Ошибка";}
+}
 
-    function esc(s) {
-      return String(s).replace(/&/g,"&").replace(/</g,"<").replace(/>/g,">").replace(/"/g,""");
-    }
-
-    function fmt(v) {
-      if (v === null || v === undefined || v === "") return "—";
-      if (typeof v === "boolean") return v ? "Да" : "Нет";
-      if (typeof v === "object") return v.title || v.name || v.id || JSON.stringify(v);
-      return String(v);
-    }
-
-    async function loadProject() {
-      var k = keyIn.value.trim();
-      var p = projIn.value.trim();
-      if (!k || !p) {
-        out.className = "box err";
-        out.textContent = "Введите и API-ключ, и ID проекта (proj-...).";
-        return;
-      }
-
-      localStorage.setItem("nova_key", k);
-      localStorage.setItem("nova_proj", p);
-      document.getElementById("selRow").style.display = "none";
-      document.getElementById("tabs").style.display = "none";
-      document.getElementById("sWrap").style.display = "none";
-
-      st.textContent = "Загрузка структуры проекта...";
-      out.className = "box";
-      out.textContent = "Получение списка таблиц из проекта " + p + "...";
-
-      try {
-        var r = await fetch("/api/rows?action=project&projectId=" + encodeURIComponent(p), {
-          headers: { "x-api-key": k }
-        });
-        var j = await r.json();
-        if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
-
-        tables = j.tables || [];
-        if (!tables.length) {
-          out.textContent = "В проекте «" + (j.projectName || p) + "» пока нет ни одной таблицы.";
-          st.textContent = "Таблиц: 0";
-          return;
-        }
-
-        var sel = document.getElementById("tblSel");
-        sel.innerHTML = tables.map(function(t) {
-          return "<option value='" + esc(t.id) + "'>" + esc(t.name) + " (" + t.count + ")</option>";
-        }).join("");
-
-        document.getElementById("selRow").style.display = "flex";
-        document.getElementById("sWrap").style.display = "block";
-        await pickTable(tables[0].id);
-      } catch (e) {
-        st.textContent = "Ошибка";
-        out.className = "box err";
-        out.textContent = "Ошибка: " + e.message;
-      }
-    }
-
-    async function pickTable(id) {
-      if (!id) return;
-      document.getElementById("tblSel").value = id;
-      var tabs = document.getElementById("tabs");
-      tabs.style.display = "flex";
-      tabs.innerHTML = tables.map(function(t) {
-        return "<button type='button' class='tab" + (t.id === id ? " active" : "") + "' onclick=\"pickTable('" + esc(t.id) + "')\">" + esc(t.name) + " (" + t.count + ")</button>";
+async function loadTbl(id){
+  if(!id)return; sel.value=id;
+  var tb = document.getElementById("tabs"); tb.style.display="flex";
+  tb.innerHTML = tables.map(function(t){return "<button type='button' class='tab"+(t.id===id?" active":"")+"' data-id='"+esc(t.id)+"'>"+esc(t.name)+"</button>";}).join("");
+  tb.querySelectorAll("button").forEach(function(b){b.onclick=function(){loadTbl(b.dataset.id);};});
+  out.className="box"; out.textContent="Загрузка карточек...";
+  try{
+    var r = await fetch("/api/rows?action=rows&tableId="+encodeURIComponent(id),{headers:{"x-api-key":kEl.value.trim()}});
+    var j = await r.json();
+    if(!r.ok) throw new Error(j.error||("HTTP "+r.status));
+    var rows = Array.isArray(j)?j:(j.data||j.rows||[]);
+    st.textContent = "Таблица: "+id+" • Записей: "+rows.length;
+    if(!rows.length){out.className="box";out.textContent="В таблице нет записей";return;}
+    var imgs=["Image URL","image_url","imageUrl","image","photo","avatar"];
+    out.className="grid";
+    out.innerHTML = rows.map(function(it){
+      var d = (it&&it.data&&typeof it.data==="object")?Object.assign({id:it.id},it.data):it;
+      var img="", ttl=d.title||d.Title||d.name||d.Name||("Запись #"+(d.id||""));
+      for(var i=0;i<imgs.length;i++){if(typeof d[imgs[i]]==="string"&&d[imgs[i]].indexOf("http")===0){img=d[imgs[i]];break;}}
+      var props = Object.keys(d).filter(function(k){return imgs.indexOf(k)===-1;}).map(function(k){
+        return "<div class='prop'><span>"+esc(k)+"</span><b>"+esc(fmt(d[k]))+"</b></div>";
       }).join("");
+      return "<div class='card'>"+(img?"<img src='"+esc(img)+"'>":"")+"<div class='body'><b>"+esc(ttl)+"</b>"+props+"</div></div>";
+    }).join("");
+  }catch(e){out.className="box err";out.textContent="Ошибка: "+e.message;}
+}
 
-      var cur = tables.find(function(t) { return t.id === id; });
-      document.getElementById("tTitle").textContent = cur ? cur.name : id;
-      st.textContent = "Загрузка строк...";
-      out.className = "box";
-      out.textContent = "Загрузка карточек...";
-
-      try {
-        var r = await fetch("/api/rows?action=rows&tableId=" + encodeURIComponent(id), {
-          headers: { "x-api-key": keyIn.value.trim() }
-        });
-        var j = await r.json();
-        if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
-
-        rows = Array.isArray(j) ? j : (j.data || j.rows || []);
-        st.textContent = "Таблица: " + id + " • Записей: " + rows.length;
-        draw(rows);
-      } catch (e) {
-        st.textContent = "Ошибка";
-        out.className = "box err";
-        out.textContent = "Ошибка: " + e.message;
-      }
-    }
-
-    function draw(list) {
-      if (!list.length) { out.className = "box"; out.textContent = "В этой таблице пока нет записей."; return; }
-      var imgs = ["Image URL", "image_url", "imageUrl", "image", "photo", "avatar", "cover"];
-      var titles = ["title", "Title", "name", "Name"];
-
-      out.className = "grid";
-      out.innerHTML = list.map(function(item) {
-        var d = (item && item.data && typeof item.data === "object") ? Object.assign({ id: item.id }, item.data) : item;
-        var img = "", ttl = "", tKey = "";
-
-        for (var i = 0; i < imgs.length; i++) {
-          if (typeof d[imgs[i]] === "string" && d[imgs[i]].indexOf("http") === 0) { img = d[imgs[i]]; break; }
-        }
-        for (var j = 0; j < titles.length; j++) {
-          if (d[titles[j]]) { ttl = fmt(d[titles[j]]); tKey = titles[j]; break; }
-        }
-        if (!ttl) ttl = d.id ? ("Запись #" + d.id) : "Запись";
-
-        var props = Object.keys(d).filter(function(k) { return k !== tKey && imgs.indexOf(k) === -1; }).map(function(k) {
-          return "<div class='prop'><span class='k'>" + esc(k) + "</span><span class='v'>" + esc(fmt(d[k])) + "</span></div>";
-        }).join("");
-
-        return "<div class='card'>" + (img ? "<img src='" + esc(img) + "' onerror=\"this.style.display='none'\">" : "") + "<div class='body'><div class='title'>" + esc(ttl) + "</div>" + props + "</div></div>";
-      }).join("");
-    }
-
-    function filterRows() {
-      var q = document.getElementById("sIn").value.toLowerCase().trim();
-      draw(q ? rows.filter(function(x) { return JSON.stringify(x).toLowerCase().indexOf(q) !== -1; }) : rows);
-    }
-
-    if (keyIn.value.trim() && projIn.value.trim()) loadProject();
-  </script>
+document.getElementById("btn").onclick = loadProj;
+document.getElementById("ref").onclick = function(){loadTbl(sel.value);};
+if(kEl.value && pEl.value) loadProj();
+</script>
 </body>
 </html>
