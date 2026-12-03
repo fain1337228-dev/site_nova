@@ -1,6 +1,6 @@
 export default async function handler(req, res) {
   const tableId = req.query.tableId || "tbl-1796276709461-0";
-  const API_KEY = "nova_live_7693b4d45a9a82d132ec08dfdd7b3567b66aa8014c84edff";
+  const API_KEY = "nova_live_e65896660eb0d2b9f15997b261a5c2c400497d30b21d4962";
   const targetUrl = [
     "https:/",
     "nova-admin-rho.vercel.app",
